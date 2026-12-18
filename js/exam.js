@@ -39,6 +39,7 @@ function buildExam(shown, reveal) {
   const L = fitFor(shown);
   const screen = el('div', 'screen exam');
   const num = el('div', 'num', '<span></span>');
+  num.setAttribute('role', 'timer');
   num.style.cssText = box(L.num) + `font-size:${u(L.fs)}`;
   const bar = el('div', 'bar');
   bar.style.cssText = box(L.bar);
@@ -69,7 +70,8 @@ function buildExam(shown, reveal) {
   if (fsAvailable()) pill.prepend(fsButton('btn fs'));
   screen.append(num, bar, pill);
   ctx.app.append(screen);
-  X = { key: JSON.stringify(L), screen, num, numSpan: num.firstChild, fill, side, marks, pill, toggle: pill.querySelector('[data-act=toggle]'), total: ctx.exam.total, spacing: ctx.settings.ticks, digits: String(shown).length, shown: null };
+  const inner = ((side ? L.bar.h : L.bar.w) - 2.4) * Math.min(window.innerWidth, window.innerHeight) / 100; // fill length in px
+  X = { key: JSON.stringify(L), inner, look: '', fillPx: -1, screen, num, numSpan: num.firstChild, fill, side, marks, pill, toggle: pill.querySelector('[data-act=toggle]'), total: ctx.exam.total, spacing: ctx.settings.ticks, digits: String(shown).length, shown: null };
   wirePill(screen, pill);
   if (reveal) revealPill();
 }
@@ -93,7 +95,7 @@ function wirePill(screen, pill) {
     else if (b.dataset.act === 'toggle') ctx.exam = ctx.exam.state === 'running' ? pause(ctx.exam, now) : start(ctx.exam, now);
     else return;
     saveE();
-    update();
+    tick(); // redraw now and pick the tick rate for the new state
   });
   // hold to stop: 1 s, ring shows progress, release cancels
   const stop = pill.querySelector('.stop'), prog = stop.querySelector('.prog');
@@ -119,39 +121,49 @@ function endExam() {
   ctx.show('setup');
 }
 
-/** Redraw what changes: number, colours, fill, ticks, buttons. */
+/** Redraw what changed: number, colours, fill, ticks, buttons. Writes the DOM only on change. */
 function update() {
   if (ctx.view !== 'exam' || !X) return;
-  const now = Date.now();
-  const mins = minutes(ctx.exam, now);
-  if (ctx.exam.total !== X.total || ctx.settings.ticks !== X.spacing || String(mins).length !== X.digits) rebuild();
-  const zero = isZero(ctx.exam, now);
-  keepAwake(!zero || now - ctx.exam.endAt < AWAKE_AFTER_ZERO);
-  const rem = remaining(ctx.exam, now);
-  const warn = isWarning(ctx.exam, now, ctx.settings.warn);
-  const hollow = ctx.exam.state !== 'running';
-  const s = X.screen;
-  s.classList.toggle('zero', zero);
-  s.classList.toggle('warn', warn);
-  X.num.classList.toggle('hollow', hollow);
-  if (X.shown !== mins) { X.numSpan.textContent = mins; X.shown = mins; }
-  const f = Math.min(1, rem / ctx.exam.total) * 100;
-  X.fill.style[X.side ? 'height' : 'width'] = f + '%';
+  const e = ctx.exam, now = Date.now();
+  const mins = minutes(e, now);
+  if (e.total !== X.total || ctx.settings.ticks !== X.spacing || String(mins).length !== X.digits) rebuild();
+  const zero = isZero(e, now);
+  keepAwake(!zero || now - e.endAt < AWAKE_AFTER_ZERO);
+  const warn = isWarning(e, now, ctx.settings.warn);
+  const look = `${zero} ${warn} ${e.state}`;
+  if (X.look !== look) {
+    X.look = look;
+    X.screen.classList.toggle('zero', zero);
+    X.screen.classList.toggle('warn', warn);
+    X.num.classList.toggle('hollow', e.state !== 'running');
+    const run = e.state === 'running';
+    X.toggle.innerHTML = run ? ICON.pause : ICON.play;
+    X.toggle.setAttribute('aria-label', run ? 'Pause' : 'Start');
+    X.toggle.disabled = zero;
+  }
+  if (X.shown !== mins) {
+    X.numSpan.textContent = mins; X.shown = mins;
+    X.num.setAttribute('aria-label', `${mins} ${mins === 1 ? 'minute' : 'minutes'} left`);
+  }
+  const rem = remaining(e, now);
+  const f = Math.min(1, rem / e.total);
+  const px = Math.round(f * X.inner);
+  if (px !== X.fillPx) { X.fillPx = px; X.fill.style[X.side ? 'height' : 'width'] = f * 100 + '%'; }
   const remMin = rem / MIN;
   for (const m of X.marks) {
     const passed = m.r >= remMin;
+    if (m.passed === passed) continue;
+    m.passed = passed;
     m.cut.hidden = passed;
     m.stubs.forEach((i) => { i.hidden = !passed; });
   }
-  const icon = ctx.exam.state === 'running' ? ICON.pause : ICON.play;
-  if (X.toggle.dataset.icon !== icon) { X.toggle.innerHTML = icon; X.toggle.dataset.icon = icon; }
-  X.toggle.setAttribute('aria-label', ctx.exam.state === 'running' ? 'Pause' : 'Start');
-  X.toggle.disabled = zero;
 }
 
+/** Running: every full second. Ready and Paused change only on a tap: every 30 s is plenty. */
 export function tick() {
   clearTimeout(tickTimer);
   if (ctx.view !== 'exam') return;
   update();
-  tickTimer = setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+  const wait = ctx.exam.state === 'running' ? 1000 - (Date.now() % 1000) + 5 : 30000;
+  tickTimer = setTimeout(tick, wait);
 }

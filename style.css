@@ -14,6 +14,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 .screen { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation;
   font-family: "Exam Digits", system-ui, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: var(--fg); }
+.exam { touch-action: none; } /* no pinch-zoom or panning on the exam screen */
 .screen.warn { --fg: var(--amber); }
 .screen.zero { --fg: var(--red); }
 
