@@ -1,9 +1,12 @@
 // Pure countdown logic. Every function takes `now` (ms); nothing reads the clock.
 export const MIN = 60000;
 
+/** Exam record: `extra` is { remaining } when stopped, { endAt } when running. */
+const make = (state, total, extra) => ({ v: 1, state, total, ...extra });
+
 /** New exam in Ready: paused, full duration. */
 export function create(minutes) {
-  return { v: 1, state: 'ready', total: minutes * MIN, remaining: minutes * MIN };
+  return make('ready', minutes * MIN, { remaining: minutes * MIN });
 }
 
 export function remaining(e, now) {
@@ -23,20 +26,20 @@ export function minutes(e, now) {
 /** Start from Ready, resume from Paused. */
 export function start(e, now) {
   if (e.state === 'running') return e;
-  return { v: 1, state: 'running', total: e.total, endAt: now + e.remaining };
+  return make('running', e.total, { endAt: now + e.remaining });
 }
 
 /** Freeze the remaining time. No effect at Zero. */
 export function pause(e, now) {
   if (e.state !== 'running' || isZero(e, now)) return e;
-  return { v: 1, state: 'paused', total: e.total, remaining: remaining(e, now) };
+  return make('paused', e.total, { remaining: remaining(e, now) });
 }
 
 /** Change remaining time and total by `delta` minutes. Ignored if it would leave no time. */
 export function adjust(e, delta, now) {
   const d = delta * MIN;
   if (isZero(e, now)) {
-    return d > 0 ? { v: 1, state: 'running', total: e.total + d, endAt: now + d } : e;
+    return d > 0 ? make('running', e.total + d, { endAt: now + d }) : e;
   }
   if (remaining(e, now) + d <= 0) return e;
   if (e.state === 'running') return { ...e, total: e.total + d, endAt: e.endAt + d };
