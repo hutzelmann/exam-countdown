@@ -99,6 +99,7 @@ Digits are placed by known metrics (line-height 0.7 em, shifted up 0.05 em), not
 - Tick in the fill: 1.1u cut in the background colour. Passed tick: two short stubs growing in from the outline. That is the only trace a milestone leaves; nothing flashes.
 - Half-time: 2.2u accent band with a background-colour casing, across the whole bar, so the accent only ever meets black (dark) or white (light).
 - Total = original duration plus adjustments. Ticks and half-time follow the total.
+- Time added at Zero starts a fresh total: +5 gives a full bar that empties over 5 minutes. Ticks and half-time follow the new total, as for any exam (for 5 minutes: only the half-time notch). No special case; the number may grow because it has fewer digits.
 - Redrawn once per second; the number changes once per minute.
 
 ### 4. Ready and paused: hollow number

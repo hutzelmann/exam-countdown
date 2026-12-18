@@ -47,7 +47,7 @@ Pausing SHALL freeze the remaining time. Resuming SHALL set a new end time of no
 - **THEN** 40 minutes remain and the end time is 5 minutes later than before
 
 ### Requirement: Time adjustments
-Adjustments of −5, −1, +1 and +5 minutes SHALL change both the remaining time and the total duration, in Ready, Running and Paused. An adjustment that would leave no time remaining SHALL be ignored. At Zero, a positive adjustment SHALL restart the countdown with that many minutes.
+Adjustments of −5, −1, +1 and +5 minutes SHALL change both the remaining time and the total duration, in Ready, Running and Paused. An adjustment that would leave no time remaining SHALL be ignored. At Zero, a positive adjustment SHALL restart the countdown with that many minutes as the new total, so the bar starts full.
 
 #### Scenario: Add time while running
 - **WHEN** 36 of 90 minutes remain and +5 is applied
@@ -59,7 +59,7 @@ Adjustments of −5, −1, +1 and +5 minutes SHALL change both the remaining tim
 
 #### Scenario: Extension after the end
 - **WHEN** the exam is at Zero and +5 is applied
-- **THEN** the exam is Running with 5 minutes remaining
+- **THEN** the exam is Running with 5 minutes remaining, the total is 5 and the bar is full
 
 ### Requirement: Recovery after reload
 The exam (state, end time or frozen remaining time, total duration) SHALL be stored on the device on every change and restored on load.

@@ -35,11 +35,12 @@ export function pause(e, now) {
   return make('paused', e.total, { remaining: remaining(e, now) });
 }
 
-/** Change remaining time and total by `delta` minutes. Ignored if it would leave no time. */
+/** Change remaining time and total by `delta` minutes. Ignored if it would leave no time.
+ *  At Zero, adding time starts a fresh countdown: the total is the added time. */
 export function adjust(e, delta, now) {
   const d = delta * MIN;
   if (isZero(e, now)) {
-    return d > 0 ? make('running', e.total + d, { endAt: now + d }) : e;
+    return d > 0 ? make('running', d, { endAt: now + d }) : e;
   }
   if (remaining(e, now) + d <= 0) return e;
   if (e.state === 'running') return { ...e, total: e.total + d, endAt: e.endAt + d };

@@ -88,6 +88,24 @@ test('extension at zero restarts with that many minutes', () => {
   assert.equal(isZero(adjust(running(90), -1, now), now), true);
 });
 
+test('extension at zero: fresh full bar, total = added time', () => {
+  const now = T0 + 95 * MIN;
+  const a = adjust(running(90), 5, now);
+  assert.equal(a.total, 5 * MIN);
+  assert.equal(remaining(a, now) / a.total, 1); // full bar
+  assert.equal(remaining(a, now + 2.5 * MIN) / a.total, 0.5); // empties over the 5 minutes
+  const b = adjust(a, 1, now + MIN); // more time while running: normal adjustment
+  assert.equal(b.total, 6 * MIN);
+  assert.equal(minutes(b, now + MIN), 5);
+});
+
+test('extension at zero: warning follows the new total', () => {
+  const now = T0 + 95 * MIN;
+  const a = adjust(running(90), 5, now);
+  assert.equal(isWarning(a, now, 15), false); // 5 left, threshold ceil(5/6) = 1
+  assert.equal(isWarning(a, now + 4 * MIN, 15), true); // 1 left
+});
+
 test('ready 5 minutes: -5 is ignored', () => {
   const e = create(5);
   assert.equal(adjust(e, -5, T0), e);
