@@ -16,8 +16,24 @@ export function openExam(reveal = false) {
 }
 export function closeExam() { clearTimeout(tickTimer); clearTimeout(hideTimer); X = null; }
 
+/** On resize: rebuild only when the layout changes; the controls stay as they were. */
+export function refitExam() {
+  if (!X) return;
+  if (JSON.stringify(fitFor(X.shown ?? minutes(ctx.exam, Date.now()))) !== X.key) { rebuild(); update(); }
+}
+
+const fitFor = (shown) => layout(window.innerWidth, window.innerHeight, String(Math.round(ctx.exam.total / MIN)).length, String(shown).length);
+
+/** Rebuild for the current exam; keep the controls shown and their hide timer running. */
+function rebuild() {
+  const on = X.pill.classList.contains('on');
+  ctx.app.replaceChildren();
+  buildExam(minutes(ctx.exam, Date.now()));
+  if (on) X.pill.classList.add('on');
+}
+
 function buildExam(shown, reveal) {
-  const L = layout(window.innerWidth, window.innerHeight, String(Math.round(ctx.exam.total / MIN)).length, String(shown).length);
+  const L = fitFor(shown);
   const screen = el('div', 'screen exam');
   const num = el('div', 'num', '<span></span>');
   num.style.cssText = box(L.num) + `font-size:${u(L.fs)}`;
@@ -50,7 +66,7 @@ function buildExam(shown, reveal) {
   if (fsAvailable()) pill.prepend(fsButton('btn fs'));
   screen.append(num, bar, pill);
   ctx.app.append(screen);
-  X = { screen, num, numSpan: num.firstChild, fill, side, marks, pill, toggle: pill.querySelector('[data-act=toggle]'), total: ctx.exam.total, spacing: ctx.settings.ticks, digits: String(shown).length, shown: null };
+  X = { key: JSON.stringify(L), screen, num, numSpan: num.firstChild, fill, side, marks, pill, toggle: pill.querySelector('[data-act=toggle]'), total: ctx.exam.total, spacing: ctx.settings.ticks, digits: String(shown).length, shown: null };
   wirePill(screen, pill);
   if (reveal) revealPill();
 }
@@ -105,11 +121,7 @@ function update() {
   if (ctx.view !== 'exam' || !X) return;
   const now = Date.now();
   const mins = minutes(ctx.exam, now);
-  if (ctx.exam.total !== X.total || ctx.settings.ticks !== X.spacing || String(mins).length !== X.digits) {
-    const was = X.pill.classList.contains('on');
-    ctx.app.replaceChildren(); buildExam(mins);
-    if (was) revealPill();
-  }
+  if (ctx.exam.total !== X.total || ctx.settings.ticks !== X.spacing || String(mins).length !== X.digits) rebuild();
   const zero = isZero(ctx.exam, now);
   const rem = remaining(ctx.exam, now);
   const warn = isWarning(ctx.exam, now, ctx.settings.warn);

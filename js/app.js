@@ -2,7 +2,7 @@
 import { encode, resolve } from './settings.js';
 import { ctx, persistSettings, applyTheme } from './state.js';
 import { holdLock, releaseLock } from './wakelock.js';
-import { openExam, closeExam, tick } from './exam.js';
+import { openExam, closeExam, refitExam, tick } from './exam.js';
 import { buildSetup } from './setup.js';
 import { buildSettings } from './settings-view.js';
 
@@ -24,7 +24,16 @@ ctx.show = show;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && ctx.view === 'exam') { holdLock(); tick(); }
 });
-window.addEventListener('resize', () => { setUnit(); if (ctx.view !== 'settings') show(ctx.view); });
+// Resize, rotation, fullscreen: all sizes are in u, so only a changed layout needs new DOM.
+const landscape = () => window.innerWidth > window.innerHeight;
+let wasLandscape = landscape();
+window.addEventListener('resize', () => {
+  setUnit();
+  const turned = landscape() !== wasLandscape;
+  wasLandscape = landscape();
+  if (ctx.view === 'exam') refitExam();
+  else if (ctx.view === 'setup' && turned) show('setup');
+});
 window.addEventListener('hashchange', () => {
   if (location.hash.slice(1) === encode(ctx.settings)) return;
   ctx.settings = resolve(ctx.settings, location.hash);
