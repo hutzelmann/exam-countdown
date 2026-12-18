@@ -116,7 +116,7 @@ function buildExam(shown) {
     bar.append(cut, s1, s2);
     return { r, cut, stubs: [s1, s2] };
   });
-  const notch = el('i', 'half'); notch.style.cssText = along(half(totalMin), 2.2);
+  const notch = el('i', 'half'); notch.style.cssText = along(half(totalMin) / totalMin, 2.2);
   bar.append(notch);
 
   const pill = el('div', 'pill');
