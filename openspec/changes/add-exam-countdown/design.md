@@ -128,7 +128,7 @@ On start the digits fill in over 0.4 s. That is the only animation on the exam s
 - Buttons 11u square (about 13 mm on a 10-inch tablet). Seven of them fit a portrait screen. Signs are drawn shapes, digits use the app face.
 - Centre button filled with the accent. Fullscreen (far left) and stop (far right) have no frame. Stop sits inside a ring; holding fills it red in 1 s.
 - Fullscreen icon: four corner brackets pointing outward to enter, inward to exit. It follows `fullscreenchange`, so Esc or the back gesture flips it too.
-- The fullscreen button is not rendered when the app runs installed (`display-mode: fullscreen` or `standalone`) or when `document.fullscreenEnabled` is false. The pill then has six buttons.
+- The fullscreen button is not rendered when the app runs installed (`display-mode: fullscreen` or `standalone`) or when `document.fullscreenEnabled` is false. The pill then has six buttons. While the page is full screen through the toggle, the button is always shown as exit, in the same place: Chrome then also reports `display-mode: fullscreen`, so the API state is checked first (`js/fullscreen.js`).
 - The first tap only reveals. Starting an exam therefore takes two taps.
 - Setup reuses the four ± buttons and shows the same fullscreen button in the top-left corner, opposite the gear.
 

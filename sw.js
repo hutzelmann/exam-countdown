@@ -10,6 +10,7 @@ const FILES = [
   'js/layout.js',
   'js/settings.js',
   'js/store.js',
+  'js/fullscreen.js',
   'fonts/exam-digits.woff2',
   'icons/favicon.svg',
   'icons/favicon-32.png',

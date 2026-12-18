@@ -3,6 +3,7 @@ import { MIN, create, start, pause, adjust, remaining, minutes, isZero } from '.
 import { layout, ticks, half } from './layout.js';
 import { ACCENTS, DEFAULTS, MAX_PRESETS, TICKS, merge, encode, resolve } from './settings.js';
 import { SETTINGS_KEY, saveExam, loadExam, clearExam } from './store.js';
+import { fsToggle, installed } from './fullscreen.js';
 
 const app = document.getElementById('app');
 const root = document.documentElement;
@@ -64,9 +65,14 @@ function setUnit() {
 const saveE = () => saveExam(store, exam);
 
 /* ---------- fullscreen and wake lock ---------- */
-const standalone = () => ['fullscreen', 'standalone'].some((m) => matchMedia(`(display-mode: ${m})`).matches);
-// Fullscreen only through the toggle. Absent when installed or unsupported.
-const fsAvailable = () => !!document.fullscreenEnabled && !standalone();
+const fsState = () => ({
+  enabled: !!document.fullscreenEnabled,
+  active: !!document.fullscreenElement,
+  displayFull: ['fullscreen', 'standalone'].some((m) => matchMedia(`(display-mode: ${m})`).matches),
+});
+const standalone = () => installed(fsState());
+// Fullscreen only through the toggle. Absent when installed or unsupported; always there to exit.
+const fsAvailable = () => fsToggle(fsState()) !== null;
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
@@ -78,7 +84,7 @@ function fsButton(cls) {
   return b;
 }
 function syncFs(b) {
-  const full = !!document.fullscreenElement;
+  const full = fsToggle(fsState()) === 'exit';
   b.innerHTML = full ? ICON.fsOff : ICON.fsOn;
   b.setAttribute('aria-label', full ? 'Exit full screen' : 'Full screen');
 }

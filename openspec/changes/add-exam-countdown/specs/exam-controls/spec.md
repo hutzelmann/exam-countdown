@@ -43,6 +43,10 @@ The control bar and Setup SHALL show a fullscreen toggle as a symbol: enter when
 - **WHEN** the app is open in a browser tab and the teacher taps the toggle
 - **THEN** the page fills the screen and the symbol changes to exit
 
+#### Scenario: Exit on every screen
+- **WHEN** the page is full screen through the toggle and the teacher opens Setup, Ready or the running exam and reveals the controls
+- **THEN** an exit toggle sits where the enter toggle was, with the same size
+
 #### Scenario: Left by other means
 - **WHEN** full screen is left with Esc or the back gesture
 - **THEN** the symbol changes back to enter
