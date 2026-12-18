@@ -36,7 +36,7 @@ Writing rule for every text in this project: sharp, short, to the point.
 
 ## 6. Setup and Settings
 
-- [x] 6.1 Implement `js/settings.js`: defaults, validation, hash encode/decode; verify with `tests/settings.test.js` including round trip, invalid fields and precedence (defaults ← storage ← hash)
+- [x] 6.1 Implement `js/settings.js`: defaults, validation, hash encode/decode; verify with `tests/settings.test.js` including round trip, invalid fields and precedence (a hash is the whole setup; without one, storage)
 - [x] 6.2 Build Setup (presets, number, ± buttons, confirm, gear, fullscreen toggle); verify presets, fine-tuning, the 1–999 limits and that confirm opens Ready with controls shown
 - [x] 6.3 Build Settings with one short help line per field, copy link, reset and device check; verify every change applies at once, survives reload and updates the hash without reloading
 - [x] 6.4 Verify a link with a custom hash reproduces the setup in a fresh browser profile
@@ -50,7 +50,7 @@ Writing rule for every text in this project: sharp, short, to the point.
 ## 8. Icons and link preview
 
 - [x] 8.1 Render PNGs from `assets/*.svg` with `rsvg-convert`: favicon 32 and 48, icons 192 and 512, maskable 512, apple-touch 180, `og-image.png` 1200×630; add `favicon.svg`; verify sizes with `file` and the maskable icon in a circle mask
-- [ ] 8.2 Add title, description, theme-color, favicon links, apple-touch-icon, Open Graph and Twitter card tags with absolute URLs; reference the icons in the manifest; verify the tags with a link-preview checker after deployment
+- [x] 8.2 Add title, description, theme-color, favicon links, apple-touch-icon, Open Graph and Twitter card tags with absolute URLs; reference the icons in the manifest; verify the tags with a link-preview checker after deployment
 
 ## 9. README
 
@@ -58,7 +58,7 @@ Writing rule for every text in this project: sharp, short, to the point.
 
 ## 10. Tablet check
 
-- [ ] 10.1 Deploy to GitHub Pages; verify the live URL loads with no failed requests
+- [ ] 10.1 Deploy to GitHub Pages (enable Pages source: GitHub Actions, push main); verify the live URL loads with no failed requests
 - [ ] 10.2 Install from Chrome on the Android tablet; verify it opens full screen from the home screen with the right icon
 - [ ] 10.3 Airplane mode: verify the installed app starts and runs an exam offline
 - [ ] 10.4 Wake lock: verify the screen stays on for 15 minutes without touch, and again after switching to another app and back
@@ -67,3 +67,15 @@ Writing rule for every text in this project: sharp, short, to the point.
 - [ ] 10.6 Recovery: during a running exam lock the screen, reload, and force-stop and reopen the app; verify the remaining minutes are right each time; verify Ready and Paused survive too
 - [ ] 10.7 Readability: view the tablet from the back of a lecture hall in Ready, Running, Warning and Zero; verify number, bar and colours can be told apart
 - [ ] 10.8 Stray touch: brush the screen and tap stop briefly during a running exam; verify the exam continues
+
+## 11. Review follow-up
+
+- [x] 11.1 Warning at min(setting, ceil(total / 6)), never in Ready; verify by test (90 → 15, 30 → 5, 10 → 2; Ready 1-minute exam not amber)
+- [x] 11.2 Time added at Zero starts a fresh total and a full bar; verify by test
+- [x] 11.3 Resize rebuilds only on a changed layout and keeps the controls; verify in the browser after a fullscreen tap and a rotation
+- [x] 11.4 Setup fits 3-digit durations in landscape; verify 120 and 999 at 16:10 and 4:3
+- [x] 11.5 Wake lock: no leak when granted late, one cached Setup probe, release 5 minutes after Zero; verify with a fake wake lock
+- [x] 11.6 Exam screen: no pinch-zoom, `role="timer"`, DOM writes only on change, 30 s ticks in Ready and Paused
+- [x] 11.7 Settings: labels, named groups, max width; hash holds non-default settings only
+- [x] 11.8 Split `js/app.js` into screen modules
+- [x] 11.9 Cache name from file hash; `.github/workflows/pages.yml`; verify by test that deploy list, precache list and files agree

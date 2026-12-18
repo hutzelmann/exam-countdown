@@ -58,6 +58,7 @@ Two pure functions. Unit `u` = 1 % of the shorter side.
 - Normally `fit(totalDigits)`.
 - When the number shown has fewer digits, use the fit for fewer digits only if it makes the digits taller (more than 1 %). Otherwise nothing moves.
 - Stateless: the same inputs always give the same layout, also after a reload or +5.
+- Resize, rotation and fullscreen: sizes are in `u`, so only a changed `layout()` result rebuilds the DOM. The controls keep their state and hide timer.
 
 Results on 16:10:
 
@@ -147,6 +148,7 @@ On start the digits fill in over 0.4 s. That is the only animation on the exam s
 - Hash: only settings that differ from the defaults, e.g. `#d=120&th=light`; none → no hash. Written with `history.replaceState`. On load: a hash with settings is the whole setup (defaults ← hash, so omitted fields reset to defaults); without one, defaults ← storage. Then saved.
 - The installed PWA starts without a hash but shares storage with the browser, so settings opened once from a link stay.
 - Tick loop: a timer aligned to the next full second, plus `visibilitychange`. All values are recomputed from `Date.now()`.
+- Wall-clock jumps (the device clock is changed) move the remaining time with them. Accepted, see Risks.
 
 ### 9. Structure
 
@@ -167,13 +169,14 @@ js/fullscreen.js     pure: which fullscreen toggle to show
 fonts/  icons/  og-image.png
 tests/          node --test, no dependencies
 README.md  LICENSE  package.json (type: module, test script only)
+.github/workflows/pages.yml  deploys the app files only
 ```
 
 Native ES modules, relative URLs everywhere.
 
 ### 10. PWA
 
-- Service worker: precache a fixed file list under a versioned cache name, serve cache-first. No `skipWaiting`, no forced reload: a new version waits for the next launch.
+- Service worker: precache a fixed file list, serve cache-first. The cache name ends in a hash of those files; a test fails with the new name when one changes. `og-image.png` is deployed but not precached. No `skipWaiting`, no forced reload: a new version waits for the next launch.
 - Manifest: `display: fullscreen`, `orientation: any`, black theme and background, `start_url: "./"`.
 - Wake lock: request when the exam screen opens, release on Setup and 5 minutes after Zero, re-request on `visibilitychange`. A lock granted after the screen was left is released at once. Only in secure contexts (https, localhost). If the API is missing or the request is refused (battery saver), Setup shows one small line (probed once per launch): "Screen may sleep: set the screen timeout manually". Never on the exam screen.
 - Fullscreen: only through the toggle (`requestFullscreen()` / `exitFullscreen()` on `document.documentElement`). Nothing enters or leaves full screen on its own, so the toggle and the app never fight. The installed app is full screen by its manifest and shows no toggle.
@@ -184,6 +187,11 @@ Native ES modules, relative URLs everywhere.
 - Link image (`assets/og-image.svg`): a running screen at 36, the name, the tagline "Minutes left. Readable from the back row."
 - Glyphs are converted to paths (`assets/make-art.py`). PNGs are rendered once with `rsvg-convert` and committed.
 - Description: "Minutes left, readable from the back row. A full-screen exam timer for a tablet."
+
+### 12. Deployment
+
+- `.github/workflows/pages.yml`: on every push to `main`, copy the app files (`index.html`, `style.css`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, `og-image.png`, `LICENSE`, `js/`, `fonts/`, `icons/`) to `_site/` and publish with `upload-pages-artifact` and `deploy-pages`. Docs, tests and openspec stay out.
+- A test checks that the deploy list, the precache list and the files on disk agree.
 
 ## Risks / Trade-offs
 
