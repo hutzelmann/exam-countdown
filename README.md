@@ -24,9 +24,7 @@ Open the live link in Chrome, menu → *Add to Home screen*. It then opens full 
 
 ## Keep the screen on
 
-Over https (the live link) or as an installed app, the screen stays on by itself during an exam.
-It can't over plain http (e.g. a LAN address) or with battery saver on; Setup then says *Screen may sleep*. Some vendor Android versions sleep anyway.
-Fix: Android settings → Display → Screen timeout → longest. Or, while charging: Developer options → *Stay awake*.
+Automatic over https and when installed. If Setup says *Screen may sleep* (plain http, battery saver) or the tablet sleeps anyway: Android settings → Display → Screen timeout → longest, or Developer options → *Stay awake* while charging.
 
 ## Share your setup
 
@@ -40,6 +38,10 @@ Plain HTML, CSS and JS. No build, no dependencies.
 npm test                 # node --test
 python3 -m http.server   # serve the folder
 ```
+
+The service worker serves cached files: during development use DevTools → Application → *Update on reload*. Changed a precached file? `npm test` prints the new `CACHE` name for `sw.js`.
+
+Every push to `main` deploys the app files to GitHub Pages (`.github/workflows/pages.yml`; once: repo Settings → Pages → Source: *GitHub Actions*).
 
 ## Licences
 
