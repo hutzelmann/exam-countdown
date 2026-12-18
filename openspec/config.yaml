@@ -1,0 +1,6 @@
+schema: spec-driven
+
+context: |
+  Exam Countdown: a static single-page web app (plain HTML/CSS/JS, no build step) served from GitHub Pages.
+  Writing style for all text (artifacts, README, docs, UI copy): sharp, short, to the point. The app should mostly speak for itself.
+  The exam screen shows no words at all; only Setup and Settings may use words.

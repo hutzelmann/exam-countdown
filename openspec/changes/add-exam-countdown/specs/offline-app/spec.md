@@ -1,0 +1,64 @@
+# Spec Delta
+
+## Purpose
+
+Makes the app a self-contained static site that installs on a tablet, works without network and keeps the screen on and full during an exam.
+
+## ADDED Requirements
+
+### Requirement: Static, no build step
+The repository SHALL be servable as is by a static host such as GitHub Pages, from any sub-path, without a build or install step. The app SHALL have no runtime dependencies and SHALL request nothing from other origins.
+
+#### Scenario: Served from a project path
+- **WHEN** the repository is published at `https://<user>.github.io/exam-countdown/`
+- **THEN** the app loads and works with no failed requests
+
+### Requirement: Works offline
+After one successful online load, the app SHALL start and work fully without network, including font and icons.
+
+#### Scenario: Airplane mode
+- **WHEN** the tablet is offline and the app is opened
+- **THEN** Setup appears and an exam can be run as usual
+
+### Requirement: Installable
+The app SHALL be installable to the home screen and SHALL then open full screen without browser UI, in either orientation.
+
+#### Scenario: Install on Android
+- **WHEN** the teacher installs the app from Chrome on Android and opens it from the home screen
+- **THEN** it opens full screen and keeps its settings
+
+### Requirement: Updates never interrupt
+A new version SHALL take effect only on a later launch. The app SHALL NOT reload itself.
+
+#### Scenario: Update during an exam
+- **WHEN** a new version is published while an exam is running
+- **THEN** the running page continues unchanged
+
+### Requirement: Screen stays on
+While the exam screen is shown, the app SHALL hold a screen wake lock where supported and SHALL re-acquire it when the page becomes visible again.
+
+#### Scenario: Long exam
+- **WHEN** an exam runs for 90 minutes without touch
+- **THEN** the screen stays on
+
+#### Scenario: Back from another app
+- **WHEN** the teacher switches away and returns
+- **THEN** the wake lock is held again
+
+### Requirement: Fullscreen
+In a browser tab, the app SHALL be able to fill the screen through its fullscreen toggle. It SHALL NOT enter or leave full screen on its own.
+
+#### Scenario: Browser tab
+- **WHEN** the teacher taps the fullscreen toggle in Setup and confirms a duration
+- **THEN** the exam screen is shown full screen without browser UI
+
+#### Scenario: After reload
+- **WHEN** the page is reloaded during an exam
+- **THEN** the exam continues in the tab, and the toggle in the control bar restores full screen
+
+### Requirement: Open licences
+The project SHALL be MIT licensed. The bundled font's licence text SHALL be shipped with it.
+
+#### Scenario: Licence files
+- **WHEN** the repository is inspected
+- **THEN** it contains an MIT `LICENSE` and the font's OFL text next to the font file
