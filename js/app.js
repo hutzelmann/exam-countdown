@@ -22,6 +22,8 @@ const ICON = {
   minus: '<svg class="sg" viewBox="0 0 10 10"><rect x="0" y="3.6" width="10" height="2.8" fill="currentColor"/></svg>',
   plus: '<svg class="sg" viewBox="0 0 10 10"><rect x="0" y="3.6" width="10" height="2.8" fill="currentColor"/><rect x="3.6" y="0" width="2.8" height="10" fill="currentColor"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5.5 5.5L20 6.5"/></svg>',
+  fsOn: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>',
+  fsOff: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>',
   gear: '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 1.5h3.4l.5 2.7 1.7.7 2.3-1.6 2.4 2.4-1.6 2.3.7 1.7 2.8.5v3.4l-2.8.5-.7 1.7 1.6 2.3-2.4 2.4-2.3-1.6-1.7.7-.5 2.8h-3.4l-.5-2.8-1.7-.7-2.3 1.6-2.4-2.4 1.6-2.3-.7-1.7-2.8-.5v-3.4l2.8-.5.7-1.7-1.6-2.3 2.4-2.4 2.3 1.6 1.7-.7zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg>',
 };
 const adjBtn = (d) => `<button class="btn" data-d="${d}" aria-label="${d > 0 ? '+' : '−'}${Math.abs(d)}">${d < 0 ? ICON.minus : ICON.plus}<b>${Math.abs(d)}</b></button>`;
@@ -63,10 +65,24 @@ const saveE = () => saveExam(store, exam);
 
 /* ---------- fullscreen and wake lock ---------- */
 const standalone = () => ['fullscreen', 'standalone'].some((m) => matchMedia(`(display-mode: ${m})`).matches);
-function goFullscreen() {
-  if (standalone() || document.fullscreenElement || !root.requestFullscreen) return;
-  root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+// Fullscreen only through the toggle. Absent when installed or unsupported.
+const fsAvailable = () => !!document.fullscreenEnabled && !standalone();
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }
+function fsButton(cls) {
+  const b = el('button', cls);
+  b.dataset.act = 'fs';
+  syncFs(b);
+  return b;
+}
+function syncFs(b) {
+  const full = !!document.fullscreenElement;
+  b.innerHTML = full ? ICON.fsOff : ICON.fsOn;
+  b.setAttribute('aria-label', full ? 'Exit full screen' : 'Full screen');
+}
+document.addEventListener('fullscreenchange', () => document.querySelectorAll('[data-act=fs]').forEach(syncFs));
 let lock = null;
 async function holdLock() {
   if (lock || !('wakeLock' in navigator)) return;
@@ -124,6 +140,7 @@ function buildExam(shown) {
     `<button class="btn primary" data-act="toggle"></button>` +
     [1, 5].map(adjBtn).join('') +
     `<button class="btn stop" data-act="stop" aria-label="Hold to stop">${ICON.stop}</button>`;
+  if (fsAvailable()) pill.prepend(fsButton('btn fs'));
   screen.append(num, bar, pill);
   app.append(screen);
   X = { screen, num, numSpan: num.firstChild, fill, side, marks, pill, toggle: pill.querySelector('[data-act=toggle]'), total: exam.total, spacing: settings.ticks, digits: String(shown).length, shown: null };
@@ -139,7 +156,7 @@ function wirePill(screen, pill) {
   screen.addEventListener('pointerdown', (ev) => {
     if (pill.contains(ev.target)) { if (pill.classList.contains('on')) revealPill(); return; }
     if (pill.classList.contains('on')) hidePill();
-    else { goFullscreen(); revealPill(); }
+    else revealPill();
   });
   pill.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
@@ -147,6 +164,7 @@ function wirePill(screen, pill) {
     revealPill();
     const now = Date.now();
     if (b.dataset.d) exam = adjust(exam, Number(b.dataset.d), now);
+    else if (b.dataset.act === 'fs') { toggleFullscreen(); return; }
     else if (b.dataset.act === 'toggle') exam = exam.state === 'running' ? pause(exam, now) : start(exam, now);
     else return;
     saveE();
@@ -226,7 +244,7 @@ function buildSetup() {
   const dial = el('div', 'dial');
   const keys = el('div', 'keys', [-5, -1, 1, 5].map(adjBtn).join(''));
   const go = el('button', 'go', ICON.check); go.setAttribute('aria-label', 'Confirm');
-  const gear = el('button', 'gear', ICON.gear); gear.setAttribute('aria-label', 'Settings');
+  const gear = el('button', 'gear corner', ICON.gear); gear.setAttribute('aria-label', 'Settings');
   const num = el('div', 'dial-n');
   num.append(n);
   const refresh = () => {
@@ -243,6 +261,7 @@ function buildSetup() {
     dial.append(n);
     screen.append(chips, dial, unit, keys, go, gear);
   }
+  if (fsAvailable()) { const f = fsButton('fsbtn corner'); screen.append(f); f.addEventListener('click', toggleFullscreen); }
   app.append(screen);
   chips.addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) { selected = Number(c.dataset.v); refresh(); } });
   screen.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {
@@ -252,7 +271,6 @@ function buildSetup() {
   go.addEventListener('click', () => {
     exam = create(selected);
     saveE();
-    goFullscreen();
     pendingReveal = true;
     show('exam');
   });
