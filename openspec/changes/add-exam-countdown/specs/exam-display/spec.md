@@ -118,11 +118,19 @@ Half of the total duration SHALL be marked by a notch thicker than the minor tic
 - **THEN** an accent notch sits at 45 minutes remaining and no minor tick is drawn there
 
 ### Requirement: Warning colour
-While time remains and the remaining time is at or below the warning threshold, the number and the bar SHALL be amber.
+While the exam is Running or Paused, time remains and the remaining minutes are at or below the effective threshold, the number and the bar SHALL be amber. The effective threshold SHALL be min(setting, ceil(total / 6)), with total the current total duration in minutes. A Ready exam SHALL never be amber.
 
 #### Scenario: Entering the last 15 minutes
 - **WHEN** the threshold is 15 and the number changes from 16 to 15
 - **THEN** number and bar turn amber
+
+#### Scenario: Short exam
+- **WHEN** the threshold is 15 and a 10-minute exam runs
+- **THEN** number and bar turn amber at 2 minutes remaining (5 for 30 minutes, 15 for 90)
+
+#### Scenario: Ready
+- **WHEN** a 1-minute exam is Ready
+- **THEN** it is not amber
 
 #### Scenario: Warning switched off
 - **WHEN** the threshold is 0

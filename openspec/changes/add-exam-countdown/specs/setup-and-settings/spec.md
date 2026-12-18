@@ -26,7 +26,7 @@ Settings SHALL offer: preset list, default duration, warning threshold in minute
 
 #### Scenario: Change the warning threshold
 - **WHEN** the teacher sets the warning to 10
-- **THEN** the next exam turns amber at 10 minutes remaining
+- **THEN** the next 90-minute exam turns amber at 10 minutes remaining
 
 #### Scenario: Reset
 - **WHEN** the teacher resets Settings

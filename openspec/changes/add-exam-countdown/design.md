@@ -120,6 +120,7 @@ On start the digits fill in over 0.4 s. That is the only animation on the exam s
 | Accent (default cyan) | `#22d3ee` | `#0b6bcb` |
 
 - Accent palette: cyan, lime, pink, violet, blue. No yellow, orange or red, so it never reads as a warning. Cyan against amber also survives red-green colour blindness.
+- Warning: amber from min(setting, ceil(total / 6)) minutes left: 15 for 90, 5 for 30, 2 for 10. Never in Ready, so a fresh short exam is not amber.
 - Zero: red 0, empty red outline bar. The bar stays honest; the 0 fills most of the screen.
 
 ### 6. Controls

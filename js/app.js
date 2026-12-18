@@ -1,5 +1,5 @@
 // Wiring: screens, controls, storage, wake lock, fullscreen.
-import { MIN, create, start, pause, adjust, remaining, minutes, isZero } from './timer.js';
+import { MIN, create, start, pause, adjust, remaining, minutes, isZero, isWarning } from './timer.js';
 import { layout, ticks, half } from './layout.js';
 import { ACCENTS, DEFAULTS, MAX_PRESETS, TICKS, merge, encode, resolve } from './settings.js';
 import { SETTINGS_KEY, saveExam, loadExam, clearExam } from './store.js';
@@ -222,7 +222,7 @@ function update() {
   }
   const zero = isZero(exam, now);
   const rem = remaining(exam, now);
-  const warn = !zero && settings.warn > 0 && mins <= settings.warn;
+  const warn = isWarning(exam, now, settings.warn);
   const hollow = exam.state !== 'running';
   const s = X.screen;
   s.classList.toggle('zero', zero);
@@ -387,7 +387,7 @@ function buildSettings() {
     head,
     row('Presets', 'Minutes, shown on the setup screen. Up to 6.', presets),
     row('Default duration', 'Selected when the app opens.', dur),
-    row('Warning', 'Amber for the last … minutes. 0 = off.', warn),
+    row('Warning', 'Amber for the last … minutes, at most a sixth of the exam. 0 = off.', warn),
     row('Milestone ticks', 'Auto picks 15, 10 or 5 minutes.', ticksSeg),
     row('Theme', '', themeSeg),
     row('Accent', 'Half-time mark and start button.', sw),

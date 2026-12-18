@@ -45,3 +45,13 @@ export function adjust(e, delta, now) {
   if (e.state === 'running') return { ...e, total: e.total + d, endAt: e.endAt + d };
   return { ...e, total: e.total + d, remaining: e.remaining + d };
 }
+
+/** Effective warning threshold in minutes: the setting, at most a sixth of the total (rounded up). 0 = off. */
+export const warnAt = (setting, total) => Math.min(setting, Math.ceil(total / MIN / 6));
+
+/** Amber: time remains, not Ready, and at or below the effective threshold. */
+export function isWarning(e, now, setting) {
+  if (e.state === 'ready' || isZero(e, now)) return false;
+  const at = warnAt(setting, e.total);
+  return at > 0 && minutes(e, now) <= at;
+}

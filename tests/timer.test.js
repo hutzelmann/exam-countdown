@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MIN, create, start, pause, adjust, remaining, minutes, isZero } from '../js/timer.js';
+import { MIN, create, start, pause, adjust, remaining, minutes, isZero, warnAt, isWarning } from '../js/timer.js';
 
 const T0 = 1_000_000;
 const running = (min, now = T0) => start(create(min), now);
@@ -91,4 +91,33 @@ test('extension at zero restarts with that many minutes', () => {
 test('ready 5 minutes: -5 is ignored', () => {
   const e = create(5);
   assert.equal(adjust(e, -5, T0), e);
+});
+
+test('warning threshold: the setting, at most a sixth of the total', () => {
+  assert.equal(warnAt(15, 90 * MIN), 15);
+  assert.equal(warnAt(15, 30 * MIN), 5);
+  assert.equal(warnAt(15, 10 * MIN), 2);
+  assert.equal(warnAt(15, 1 * MIN), 1);
+  assert.equal(warnAt(10, 120 * MIN), 10);
+  assert.equal(warnAt(0, 90 * MIN), 0);
+});
+
+test('amber: 90 min at 16 → no, at 15 → yes; off at 0; never at zero', () => {
+  const e = running(90);
+  assert.equal(isWarning(e, T0 + 74 * MIN, 15), false); // 16 left
+  assert.equal(isWarning(e, T0 + 75 * MIN, 15), true); // 15 left
+  assert.equal(isWarning(e, T0 + 75 * MIN, 0), false);
+  assert.equal(isWarning(e, T0 + 90 * MIN, 15), false);
+});
+
+test('amber: 10 min exam at 3 → no, at 2 → yes', () => {
+  const e = running(10);
+  assert.equal(isWarning(e, T0 + 7 * MIN, 15), false);
+  assert.equal(isWarning(e, T0 + 8 * MIN, 15), true);
+});
+
+test('amber: never in Ready, also for a 1-minute exam; paused keeps it', () => {
+  assert.equal(isWarning(create(1), T0, 15), false);
+  assert.equal(isWarning(create(10), T0, 15), false);
+  assert.equal(isWarning(pause(running(10), T0 + 9 * MIN), T0 + 20 * MIN, 15), true);
 });
