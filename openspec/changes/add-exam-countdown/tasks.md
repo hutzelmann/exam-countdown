@@ -58,7 +58,7 @@ Writing rule for every text in this project: sharp, short, to the point.
 
 ## 10. Tablet check
 
-- [ ] 10.1 Deploy to GitHub Pages (enable Pages source: GitHub Actions, push main); verify the live URL loads with no failed requests
+- [x] 10.1 Deploy to GitHub Pages (enable Pages source: GitHub Actions, push main); verify the live URL loads with no failed requests
 - [ ] 10.2 Install from Chrome on the Android tablet; verify it opens full screen from the home screen with the right icon
 - [ ] 10.3 Airplane mode: verify the installed app starts and runs an exam offline
 - [ ] 10.4 Wake lock: verify the screen stays on for 15 minutes without touch, and again after switching to another app and back
