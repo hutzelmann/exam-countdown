@@ -1,6 +1,6 @@
 // Wiring: screens, controls, storage, wake lock, fullscreen.
 import { MIN, create, start, pause, adjust, remaining, minutes, isZero } from './timer.js';
-import { fit, ticks, half } from './layout.js';
+import { layout, ticks, half } from './layout.js';
 import { ACCENTS, DEFAULTS, MAX_PRESETS, TICKS, merge, encode, resolve } from './settings.js';
 import { SETTINGS_KEY, saveExam, loadExam, clearExam } from './store.js';
 
@@ -85,7 +85,7 @@ function show(next) {
   view = next;
   clearTimeout(tickTimer);
   app.replaceChildren();
-  if (view === 'exam') { buildExam(); holdLock(); tick(); }
+  if (view === 'exam') { buildExam(minutes(exam, Date.now())); holdLock(); tick(); }
   else { releaseLock(); view === 'setup' ? buildSetup() : buildSettings(); }
 }
 
@@ -93,8 +93,8 @@ function show(next) {
 let X = null; // handles of the exam DOM
 let hideTimer = 0;
 
-function buildExam() {
-  const L = fit(window.innerWidth, window.innerHeight, String(Math.round(exam.total / MIN)).length);
+function buildExam(shown) {
+  const L = layout(window.innerWidth, window.innerHeight, String(Math.round(exam.total / MIN)).length, String(shown).length);
   const screen = el('div', 'screen exam');
   const num = el('div', 'num', '<span></span>');
   num.style.cssText = box(L.num) + `font-size:${u(L.fs)}`;
@@ -126,7 +126,7 @@ function buildExam() {
     `<button class="btn stop" data-act="stop" aria-label="Hold to stop">${ICON.stop}</button>`;
   screen.append(num, bar, pill);
   app.append(screen);
-  X = { screen, num, numSpan: num.firstChild, fill, side, marks, pill, toggle: pill.querySelector('[data-act=toggle]'), total: exam.total, spacing: settings.ticks, shown: null };
+  X = { screen, num, numSpan: num.firstChild, fill, side, marks, pill, toggle: pill.querySelector('[data-act=toggle]'), total: exam.total, spacing: settings.ticks, digits: String(shown).length, shown: null };
   wirePill(screen, pill);
   if (pendingReveal) { revealPill(); pendingReveal = false; }
 }
@@ -180,13 +180,13 @@ function endExam() {
 function update() {
   if (view !== 'exam' || !X) return;
   const now = Date.now();
-  if (exam.total !== X.total || settings.ticks !== X.spacing) {
+  const mins = minutes(exam, now);
+  if (exam.total !== X.total || settings.ticks !== X.spacing || String(mins).length !== X.digits) {
     const was = X.pill.classList.contains('on');
-    app.replaceChildren(); buildExam();
+    app.replaceChildren(); buildExam(mins);
     if (was) revealPill();
   }
   const zero = isZero(exam, now);
-  const mins = minutes(exam, now);
   const rem = remaining(exam, now);
   const warn = !zero && settings.warn > 0 && mins <= settings.warn;
   const hollow = exam.state !== 'running';
