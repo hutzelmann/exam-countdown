@@ -1,0 +1,44 @@
+// Pure countdown logic. Every function takes `now` (ms); nothing reads the clock.
+export const MIN = 60000;
+
+/** New exam in Ready: paused, full duration. */
+export function create(minutes) {
+  return { v: 1, state: 'ready', total: minutes * MIN, remaining: minutes * MIN };
+}
+
+export function remaining(e, now) {
+  return e.state === 'running' ? Math.max(0, e.endAt - now) : e.remaining;
+}
+
+/** Running and out of time. */
+export function isZero(e, now) {
+  return e.state === 'running' && now >= e.endAt;
+}
+
+/** Whole minutes, rounded up. 0 only when no time remains. */
+export function minutes(e, now) {
+  return Math.ceil(remaining(e, now) / MIN);
+}
+
+/** Start from Ready, resume from Paused. */
+export function start(e, now) {
+  if (e.state === 'running') return e;
+  return { v: 1, state: 'running', total: e.total, endAt: now + e.remaining };
+}
+
+/** Freeze the remaining time. No effect at Zero. */
+export function pause(e, now) {
+  if (e.state !== 'running' || isZero(e, now)) return e;
+  return { v: 1, state: 'paused', total: e.total, remaining: remaining(e, now) };
+}
+
+/** Change remaining time and total by `delta` minutes. Ignored if it would leave no time. */
+export function adjust(e, delta, now) {
+  const d = delta * MIN;
+  if (isZero(e, now)) {
+    return d > 0 ? { v: 1, state: 'running', total: e.total + d, endAt: now + d } : e;
+  }
+  if (remaining(e, now) + d <= 0) return e;
+  if (e.state === 'running') return { ...e, total: e.total + d, endAt: e.endAt + d };
+  return { ...e, total: e.total + d, remaining: e.remaining + d };
+}
