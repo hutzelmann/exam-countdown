@@ -1,7 +1,7 @@
 // Boot: unit size, screens, global events, service worker.
 import { encode, resolve } from './settings.js';
 import { ctx, persistSettings, applyTheme } from './state.js';
-import { holdLock, releaseLock } from './wakelock.js';
+import { keepAwake } from './wakelock.js';
 import { openExam, closeExam, refitExam, tick } from './exam.js';
 import { buildSetup } from './setup.js';
 import { buildSettings } from './settings-view.js';
@@ -16,13 +16,13 @@ function show(next, { reveal = false } = {}) {
   ctx.view = next;
   closeExam();
   ctx.app.replaceChildren();
-  if (next === 'exam') { openExam(reveal); holdLock(); }
-  else { releaseLock(); next === 'setup' ? buildSetup() : buildSettings(); }
+  if (next === 'exam') openExam(reveal); // keeps the screen on, see exam.js
+  else { keepAwake(false); next === 'setup' ? buildSetup() : buildSettings(); }
 }
 ctx.show = show;
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && ctx.view === 'exam') { holdLock(); tick(); }
+  if (document.visibilityState === 'visible' && ctx.view === 'exam') tick();
 });
 // Resize, rotation, fullscreen: all sizes are in u, so only a changed layout needs new DOM.
 const landscape = () => window.innerWidth > window.innerHeight;

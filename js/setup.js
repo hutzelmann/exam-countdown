@@ -2,7 +2,7 @@
 import { create } from './timer.js';
 import { ctx, saveE } from './state.js';
 import { el, ICON, adjBtn, fsAvailable, fsButton, toggleFullscreen } from './ui.js';
-import { canHoldLock } from './wakelock.js';
+import { maySleep } from './wakelock.js';
 
 export function buildSetup() {
   const land = window.innerWidth > window.innerHeight;
@@ -29,7 +29,7 @@ export function buildSetup() {
     screen.append(chips, dial, unit, keys, go, gear);
   }
   if (fsAvailable()) { const f = fsButton('fsbtn corner'); screen.append(f); f.addEventListener('click', toggleFullscreen); }
-  canHoldLock().then((ok) => { if (!ok && screen.isConnected) screen.append(el('p', 'hint', 'Screen may sleep: set the screen timeout manually')); });
+  maySleep().then((sleep) => { if (sleep && screen.isConnected) screen.append(el('p', 'hint', 'Screen may sleep: set the screen timeout manually')); });
   ctx.app.append(screen);
   chips.addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) { ctx.selected = Number(c.dataset.v); refresh(); } });
   screen.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {

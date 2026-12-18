@@ -2,6 +2,7 @@
 import { ACCENTS, DEFAULTS, TICKS, merge, encode, parsePresets } from './settings.js';
 import { ctx, setSettings, persistSettings, applyTheme } from './state.js';
 import { el, u, standalone } from './ui.js';
+import { maySleep } from './wakelock.js';
 
 const ACCENT_NAMES = Object.keys(ACCENTS);
 export function buildSettings() {
@@ -109,7 +110,7 @@ async function deviceChecks() {
   if ('serviceWorker' in navigator) { try { offline = !!(await navigator.serviceWorker.getRegistration())?.active; } catch { /* ignore */ } }
   return [
     [offline, offline ? 'Offline ready' : 'Offline not ready yet. Reload once online'],
-    ['wakeLock' in navigator, 'wakeLock' in navigator ? 'Screen stays awake' : 'Screen may sleep. No wake lock here'],
+    (await maySleep()) ? [false, 'Screen may sleep. Set the screen timeout manually'] : [true, 'Screen stays awake'],
     [!!document.fullscreenEnabled, document.fullscreenEnabled ? 'Full screen' : 'No full screen here'],
     [standalone(), standalone() ? 'Installed' : 'Not installed. Use “Add to Home screen”'],
   ];

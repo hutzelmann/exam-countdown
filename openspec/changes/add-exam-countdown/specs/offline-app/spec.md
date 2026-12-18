@@ -35,7 +35,7 @@ A new version SHALL take effect only on a later launch. The app SHALL NOT reload
 - **THEN** the running page continues unchanged
 
 ### Requirement: Screen stays on
-While the exam screen is shown, the app SHALL hold a screen wake lock where supported and SHALL re-acquire it when the page becomes visible again.
+While the exam screen is shown, the app SHALL hold a screen wake lock where supported and SHALL re-acquire it when the page becomes visible again. Five minutes after Zero it SHALL release the lock.
 
 #### Scenario: Long exam
 - **WHEN** an exam runs for 90 minutes without touch
@@ -44,6 +44,10 @@ While the exam screen is shown, the app SHALL hold a screen wake lock where supp
 #### Scenario: Back from another app
 - **WHEN** the teacher switches away and returns
 - **THEN** the wake lock is held again
+
+#### Scenario: Long after Zero
+- **WHEN** the exam has been at Zero for 5 minutes
+- **THEN** the wake lock is released and the device's screen timeout applies
 
 #### Scenario: No wake lock
 - **WHEN** the wake lock is missing (plain http) or refused (battery saver)

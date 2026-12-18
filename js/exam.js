@@ -4,6 +4,9 @@ import { layout, ticks } from './layout.js';
 import { clearExam } from './store.js';
 import { ctx, store, saveE } from './state.js';
 import { el, u, box, ICON, adjBtn, fsAvailable, fsButton, toggleFullscreen } from './ui.js';
+import { keepAwake } from './wakelock.js';
+
+const AWAKE_AFTER_ZERO = 5 * MIN; // then the device's own screen timeout applies
 
 let X = null; // handles of the exam DOM
 let hideTimer = 0;
@@ -123,6 +126,7 @@ function update() {
   const mins = minutes(ctx.exam, now);
   if (ctx.exam.total !== X.total || ctx.settings.ticks !== X.spacing || String(mins).length !== X.digits) rebuild();
   const zero = isZero(ctx.exam, now);
+  keepAwake(!zero || now - ctx.exam.endAt < AWAKE_AFTER_ZERO);
   const rem = remaining(ctx.exam, now);
   const warn = isWarning(ctx.exam, now, ctx.settings.warn);
   const hollow = ctx.exam.state !== 'running';
