@@ -7,7 +7,7 @@ export const ACCENTS = {
   blue:   { dark: '#5b9dff', light: '#1d4ed8' },
 };
 export const TICKS = ['auto', 5, 10, 15];
-export const MAX_PRESETS = 6;
+const MAX_PRESETS = 6;
 
 export const DEFAULTS = Object.freeze({
   presets: [45, 60, 90, 120],
@@ -48,6 +48,9 @@ const FIELDS = {
   accent: (v) => (typeof v === 'string' && Object.hasOwn(ACCENTS, v) ? v : undefined),
 };
 
+/** Preset list from text or array ("45, 60 90"), or null when invalid. */
+export const parsePresets = (v) => FIELDS.presets(v) ?? null;
+
 /** Apply the valid fields of `input` on top of `base`; ignore the rest. */
 export function merge(base, input) {
   const out = { ...base, presets: [...base.presets] };
@@ -62,8 +65,14 @@ export function merge(base, input) {
 
 const KEYS = { d: 'duration', p: 'presets', w: 'warn', t: 'ticks', th: 'theme', a: 'accent' };
 
+const text = (v) => (Array.isArray(v) ? v.join(',') : String(v));
+
+/** Hash for the settings that differ from the defaults; '' when none do. */
 export function encode(s) {
-  return `d=${s.duration}&p=${s.presets.join(',')}&w=${s.warn}&t=${s.ticks}&th=${s.theme}&a=${s.accent}`;
+  return Object.entries(KEYS)
+    .filter(([, key]) => text(s[key]) !== text(DEFAULTS[key]))
+    .map(([short, key]) => `${short}=${text(s[key])}`)
+    .join('&');
 }
 
 /** Apply a hash ("#d=90&…" or "d=90&…") on top of `base`, field by field. */
@@ -74,7 +83,8 @@ export function decode(hash, base = DEFAULTS) {
   return merge(base, input);
 }
 
-/** Precedence: defaults ← stored ← hash. */
+/** A hash with settings is the whole setup: defaults ← hash. Without one: defaults ← stored. */
 export function resolve(stored, hash) {
-  return decode(hash, merge(DEFAULTS, stored));
+  const params = new URLSearchParams(String(hash).replace(/^#/, ''));
+  return Object.keys(KEYS).some((k) => params.has(k)) ? decode(hash, DEFAULTS) : merge(DEFAULTS, stored);
 }

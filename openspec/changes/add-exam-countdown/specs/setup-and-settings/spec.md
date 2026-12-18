@@ -40,7 +40,7 @@ Settings SHALL be saved on the device on every change and restored on load.
 - **THEN** the saved settings are in effect
 
 ### Requirement: Settings in the link
-The URL hash SHALL always encode the current settings. Opening a URL with a settings hash SHALL apply and save those settings; they take precedence over saved ones. Invalid or unknown values SHALL be ignored field by field. The hash SHALL never contain exam state. Settings SHALL offer a copy-link action.
+The URL hash SHALL encode the current settings that differ from the defaults, and be empty when none do. Opening a URL with a settings hash SHALL apply and save that setup: listed fields as given, omitted fields at their defaults, replacing saved settings. Without a settings hash the saved settings SHALL apply. Invalid or unknown values SHALL be ignored field by field. The hash SHALL never contain exam state. Settings SHALL offer a copy-link action.
 
 #### Scenario: Shared link
 - **WHEN** a colleague opens a link whose hash sets presets 60 and 120, default 120 and the light theme
@@ -52,7 +52,11 @@ The URL hash SHALL always encode the current settings. Opening a URL with a sett
 
 #### Scenario: Broken value
 - **WHEN** the hash has a warning value of "abc"
-- **THEN** the warning keeps its previous value and the other fields are applied
+- **THEN** the warning uses its default and the other fields are applied
+
+#### Scenario: Default settings
+- **WHEN** all settings are at their defaults
+- **THEN** the address has no hash
 
 #### Scenario: Link opened during an exam
 - **WHEN** a settings link is opened while an exam is saved

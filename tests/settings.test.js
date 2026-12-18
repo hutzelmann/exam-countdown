@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, merge, encode, decode, resolve } from '../js/settings.js';
+import { DEFAULTS, merge, encode, decode, resolve, parsePresets } from '../js/settings.js';
 
 test('defaults', () => {
   assert.deepEqual(DEFAULTS, { presets: [45, 60, 90, 120], duration: 90, warn: 15, ticks: 'auto', theme: 'dark', accent: 'cyan' });
@@ -13,8 +13,17 @@ test('hash round trip', () => {
   assert.deepEqual(decode(encode(DEFAULTS)), DEFAULTS);
 });
 
-test('default hash matches the design', () => {
-  assert.equal(encode(DEFAULTS), 'd=90&p=45,60,90,120&w=15&t=auto&th=dark&a=cyan');
+test('hash holds only non-default settings', () => {
+  assert.equal(encode(DEFAULTS), '');
+  assert.equal(encode({ ...DEFAULTS, theme: 'light' }), 'th=light');
+  assert.equal(encode({ ...DEFAULTS, presets: [60, 120], duration: 120 }), 'd=120&p=60,120');
+});
+
+test('parsePresets', () => {
+  assert.deepEqual(parsePresets('45, 60 90'), [45, 60, 90]);
+  assert.equal(parsePresets(''), null);
+  assert.equal(parsePresets('1,x'), null);
+  assert.equal(parsePresets('1,2,3,4,5,6,7'), null);
 });
 
 test('invalid fields are ignored one by one', () => {
@@ -38,14 +47,17 @@ test('limits', () => {
   assert.deepEqual(decode('p=60,60,90').presets, [60, 90]);
 });
 
-test('precedence: defaults ← stored ← hash', () => {
+test('precedence: a hash is the whole setup; without one, stored', () => {
   const stored = { duration: 60, warn: 5, theme: 'light' };
   assert.deepEqual(resolve(null, ''), DEFAULTS);
-  const s = resolve(stored, '#d=120&p=60,120&th=dark');
+  assert.deepEqual(resolve(stored, ''), { ...DEFAULTS, ...stored });
+  assert.deepEqual(resolve(stored, '#foo=1'), { ...DEFAULTS, ...stored });
+  const s = resolve(stored, '#d=120&p=60,120');
   assert.equal(s.duration, 120);
-  assert.equal(s.warn, 5);
+  assert.equal(s.warn, 15); // omitted in the link → default, not the stored 5
   assert.equal(s.theme, 'dark');
   assert.deepEqual(s.presets, [60, 120]);
+  assert.deepEqual(resolve(stored, '#' + encode(s)), s);
 });
 
 test('merge ignores junk and does not mutate', () => {

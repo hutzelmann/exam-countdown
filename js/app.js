@@ -1,7 +1,7 @@
 // Wiring: screens, controls, storage, wake lock, fullscreen.
 import { MIN, create, start, pause, adjust, remaining, minutes, isZero, isWarning } from './timer.js';
 import { layout, ticks, half } from './layout.js';
-import { ACCENTS, DEFAULTS, MAX_PRESETS, TICKS, merge, encode, resolve } from './settings.js';
+import { ACCENTS, DEFAULTS, TICKS, merge, encode, resolve, parsePresets } from './settings.js';
 import { SETTINGS_KEY, saveExam, loadExam, clearExam } from './store.js';
 import { fsToggle, installed } from './fullscreen.js';
 
@@ -45,7 +45,8 @@ function loadSettings() {
 }
 function persistSettings(s) {
   try { store.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* ignore */ }
-  history.replaceState(null, '', '#' + encode(s));
+  const h = encode(s);
+  history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
 }
 function setSettings(patch) {
   settings = merge(settings, patch);
@@ -324,7 +325,7 @@ function buildSettings() {
   };
   const link = el('div', 'link');
   const syncs = [];
-  const sync = () => { link.textContent = location.origin + location.pathname + '#' + encode(settings); syncs.forEach((f) => f()); };
+  const sync = () => { const h = encode(settings); link.textContent = location.origin + location.pathname + (h ? '#' + h : ''); syncs.forEach((f) => f()); };
 
   const head = el('h1', '', '<span>Settings</span>');
   const close = el('button', '', '✕'); close.setAttribute('aria-label', 'Close');
@@ -333,8 +334,7 @@ function buildSettings() {
 
   const presets = input('', { type: 'text', inputmode: 'numeric', 'aria-label': 'Presets' }, settings.presets.join(', '), (i) => {
     const before = settings.presets.join(',');
-    const ok = merge({ ...settings, presets: [] }, { presets: i.value }).presets;
-    const v = ok.length ? ok : null;
+    const v = parsePresets(i.value);
     i.classList.toggle('bad', !v);
     if (v) { setSettings({ presets: v }); if (before !== v.join(',')) sync(); }
   });

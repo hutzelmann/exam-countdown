@@ -144,7 +144,7 @@ On start the digits fill in over 0.4 s. That is the only animation on the exam s
 
 - `localStorage["exam-countdown.exam"]`: `{ v, state: "ready"|"running"|"paused", total, endAt | remaining }` in milliseconds. Zero is derived (`running` and `now ≥ endAt`).
 - `localStorage["exam-countdown.settings"]`: the settings object.
-- Hash: `#d=90&p=45,60,90,120&w=15&t=auto&th=dark&a=cyan`. Written with `history.replaceState`. On load: defaults ← storage ← hash, then saved.
+- Hash: only settings that differ from the defaults, e.g. `#d=120&th=light`; none → no hash. Written with `history.replaceState`. On load: a hash with settings is the whole setup (defaults ← hash, so omitted fields reset to defaults); without one, defaults ← storage. Then saved.
 - The installed PWA starts without a hash but shares storage with the browser, so settings opened once from a link stay.
 - Tick loop: a timer aligned to the next full second, plus `visibilitychange`. All values are recomputed from `Date.now()`.
 
