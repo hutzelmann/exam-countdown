@@ -152,10 +152,18 @@ On start the digits fill in over 0.4 s. That is the only animation on the exam s
 
 ```
 index.html  style.css  manifest.webmanifest  sw.js  .nojekyll
-js/app.js       wiring, screens, controls
-js/timer.js     pure: states, rounding, adjustments
-js/layout.js    pure: fit(), layout(), ticks
-js/settings.js  pure: defaults, validation, hash codec
+js/app.js            boot: unit, screen switch, global events
+js/state.js          shared state, settings storage, theme
+js/ui.js             DOM helpers, icons, fullscreen button
+js/exam.js           exam screen, pill, tick loop
+js/setup.js          Setup
+js/settings-view.js  Settings, device check
+js/wakelock.js       screen wake lock
+js/timer.js          pure: states, rounding, adjustments, warning
+js/layout.js         pure: fit(), layout(), ticks
+js/settings.js       pure: defaults, validation, hash codec
+js/store.js          pure: exam storage
+js/fullscreen.js     pure: which fullscreen toggle to show
 fonts/  icons/  og-image.png
 tests/          node --test, no dependencies
 README.md  LICENSE  package.json (type: module, test script only)
