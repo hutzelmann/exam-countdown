@@ -7,9 +7,16 @@ import { maySleep } from './wakelock.js';
 const ACCENT_NAMES = Object.keys(ACCENTS);
 export function buildSettings() {
   const wrap = el('div', 'settings');
+  // An input sits in its <label>; button groups are named groups.
+  let ids = 0;
   const row = (label, help, ctl) => {
+    const text = el('span', '', `<span>${label}</span>${help ? `<small>${help}</small>` : ''}`);
+    if (ctl.tagName === 'INPUT') { const r = el('label', 'f'); r.append(text, ctl); return r; }
     const r = el('div', 'f');
-    r.append(el('div', '', `<span>${label}</span>${help ? `<small>${help}</small>` : ''}`), ctl);
+    text.id = `f${++ids}`;
+    r.setAttribute('role', 'group');
+    r.setAttribute('aria-labelledby', text.id);
+    r.append(text, ctl);
     return r;
   };
   const input = (cls, attrs, value, onInput) => {
@@ -39,14 +46,14 @@ export function buildSettings() {
   close.addEventListener('click', () => { ctx.selected = ctx.settings.duration; ctx.show('setup'); });
   head.append(close);
 
-  const presets = input('', { type: 'text', inputmode: 'numeric', 'aria-label': 'Presets' }, ctx.settings.presets.join(', '), (i) => {
+  const presets = input('', { type: 'text', inputmode: 'numeric' }, ctx.settings.presets.join(', '), (i) => {
     const before = ctx.settings.presets.join(',');
     const v = parsePresets(i.value);
     i.classList.toggle('bad', !v);
     if (v) { setSettings({ presets: v }); if (before !== v.join(',')) sync(); }
   });
-  const dur = input('short', { type: 'number', min: 1, max: 999, inputmode: 'numeric', 'aria-label': 'Default duration' }, ctx.settings.duration, (i) => numField(i, 'duration', 1, 999));
-  const warn = input('short', { type: 'number', min: 0, max: 999, inputmode: 'numeric', 'aria-label': 'Warning' }, ctx.settings.warn, (i) => numField(i, 'warn', 0, 999));
+  const dur = input('short', { type: 'number', min: 1, max: 999, inputmode: 'numeric' }, ctx.settings.duration, (i) => numField(i, 'duration', 1, 999));
+  const warn = input('short', { type: 'number', min: 0, max: 999, inputmode: 'numeric' }, ctx.settings.warn, (i) => numField(i, 'warn', 0, 999));
   function numField(i, key, min, max) {
     const n = Number(i.value);
     const ok = i.value !== '' && Number.isInteger(n) && n >= min && n <= max;
