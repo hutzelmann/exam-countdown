@@ -89,13 +89,23 @@ function syncFs(b) {
   b.setAttribute('aria-label', full ? 'Exit full screen' : 'Full screen');
 }
 document.addEventListener('fullscreenchange', () => document.querySelectorAll('[data-act=fs]').forEach(syncFs));
+// Wake lock: only in secure contexts (https, localhost). Missing or refused → hint on Setup.
 let lock = null;
+let lockFailed = false;
 async function holdLock() {
   if (lock || !('wakeLock' in navigator)) return;
   try {
     lock = await navigator.wakeLock.request('screen');
+    lockFailed = false;
     lock.addEventListener('release', () => { lock = null; });
-  } catch { /* denied: battery saver or hidden page */ }
+  } catch { if (document.visibilityState === 'visible') lockFailed = true; /* battery saver, policy */ }
+}
+/** Resolves true when the screen can be kept on. Setup probes with a short request. */
+async function canHoldLock() {
+  if (!('wakeLock' in navigator)) return false;
+  if (lockFailed) return false;
+  try { const l = await navigator.wakeLock.request('screen'); l.release().catch(() => {}); return true; }
+  catch { return document.visibilityState !== 'visible'; }
 }
 function releaseLock() { if (lock) { lock.release().catch(() => {}); lock = null; } }
 document.addEventListener('visibilitychange', () => {
@@ -268,6 +278,7 @@ function buildSetup() {
     screen.append(chips, dial, unit, keys, go, gear);
   }
   if (fsAvailable()) { const f = fsButton('fsbtn corner'); screen.append(f); f.addEventListener('click', toggleFullscreen); }
+  canHoldLock().then((ok) => { if (!ok && screen.isConnected) screen.append(el('p', 'hint', 'Screen may sleep: set the screen timeout manually')); });
   app.append(screen);
   chips.addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) { selected = Number(c.dataset.v); refresh(); } });
   screen.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {

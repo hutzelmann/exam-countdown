@@ -75,6 +75,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .gear { right: calc(var(--u) * 5); }
 .fsbtn { left: calc(var(--u) * 5); }
 .land .corner { top: calc(var(--u) * 8); }
+.hint { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 1.6); margin: 0; text-align: center;
+  font: 400 calc(var(--u) * 2.4) / 1.2 system-ui, sans-serif; color: var(--ink); opacity: .6; }
 
 /* settings */
 .settings { position: fixed; inset: 0; overflow: auto; padding: calc(var(--u) * 5) calc(var(--u) * 7); display: flex; flex-direction: column; gap: calc(var(--u) * 2.6);

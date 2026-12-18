@@ -22,6 +22,12 @@ Closing the tab, locking the screen or a crash loses nothing. The end time is sa
 
 Open the live link in Chrome, menu → *Add to Home screen*. It then opens full screen and works offline.
 
+## Keep the screen on
+
+Over https (the live link) or as an installed app, the screen stays on by itself during an exam.
+It can't over plain http (e.g. a LAN address) or with battery saver on; Setup then says *Screen may sleep*. Some vendor Android versions sleep anyway.
+Fix: Android settings → Display → Screen timeout → longest. Or, while charging: Developer options → *Stay awake*.
+
 ## Share your setup
 
 Settings (gear on Setup) are stored on the device and mirrored in the link. Copy it, send it, bookmark it. The link holds settings only, never an exam.

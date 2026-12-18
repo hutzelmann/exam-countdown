@@ -165,7 +165,7 @@ Native ES modules, relative URLs everywhere.
 
 - Service worker: precache a fixed file list under a versioned cache name, serve cache-first. No `skipWaiting`, no forced reload: a new version waits for the next launch.
 - Manifest: `display: fullscreen`, `orientation: any`, black theme and background, `start_url: "./"`.
-- Wake lock: request when the exam screen opens, release on Setup, re-request on `visibilitychange`.
+- Wake lock: request when the exam screen opens, release on Setup, re-request on `visibilitychange`. Only in secure contexts (https, localhost). If the API is missing or the request is refused (battery saver), Setup shows one small line: "Screen may sleep: set the screen timeout manually". Never on the exam screen.
 - Fullscreen: only through the toggle (`requestFullscreen()` / `exitFullscreen()` on `document.documentElement`). Nothing enters or leaves full screen on its own, so the toggle and the app never fight. The installed app is full screen by its manifest and shows no toggle.
 
 ### 11. Icons and link preview

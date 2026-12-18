@@ -45,6 +45,10 @@ While the exam screen is shown, the app SHALL hold a screen wake lock where supp
 - **WHEN** the teacher switches away and returns
 - **THEN** the wake lock is held again
 
+#### Scenario: No wake lock
+- **WHEN** the wake lock is missing (plain http) or refused (battery saver)
+- **THEN** Setup shows one small line telling the teacher to set the screen timeout manually, and the exam screen shows nothing
+
 ### Requirement: Fullscreen
 In a browser tab, the app SHALL be able to fill the screen through its fullscreen toggle. It SHALL NOT enter or leave full screen on its own.
 
