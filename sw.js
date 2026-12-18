@@ -1,5 +1,6 @@
-// Precache everything, serve cache-first. No skipWaiting: a new version waits for the next launch.
-const CACHE = 'exam-countdown-v1';
+// Precache the app, serve cache-first. No skipWaiting: a new version waits for the next launch.
+// The name ends in a hash of the precached files; tests/deploy.test.js says when it is stale.
+const CACHE = 'exam-countdown-19f5d75a';
 const FILES = [
   './',
   'index.html',
@@ -25,7 +26,6 @@ const FILES = [
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
-  'og-image.png',
 ];
 
 self.addEventListener('install', (e) => {
