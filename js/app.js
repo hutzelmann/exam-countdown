@@ -1,6 +1,6 @@
 // Wiring: screens, controls, storage, wake lock, fullscreen.
 import { MIN, create, start, pause, adjust, remaining, minutes, isZero, isWarning } from './timer.js';
-import { layout, ticks, half } from './layout.js';
+import { layout, ticks } from './layout.js';
 import { ACCENTS, DEFAULTS, TICKS, merge, encode, resolve, parsePresets } from './settings.js';
 import { SETTINGS_KEY, saveExam, loadExam, clearExam } from './store.js';
 import { fsToggle, installed } from './fullscreen.js';
@@ -149,7 +149,7 @@ function buildExam(shown) {
     bar.append(cut, s1, s2);
     return { r, cut, stubs: [s1, s2] };
   });
-  const notch = el('i', 'half'); notch.style.cssText = along(half(totalMin) / totalMin, 2.2);
+  const notch = el('i', 'half'); notch.style.cssText = along(0.5, 2.2);
   bar.append(notch);
 
   const pill = el('div', 'pill');

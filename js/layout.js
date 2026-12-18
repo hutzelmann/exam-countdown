@@ -14,9 +14,6 @@ export function ticks(total, setting = 'auto') {
   return out;
 }
 
-/** Half-time position in remaining minutes. */
-export const half = (total) => total / 2;
-
 // Number and bar placement. Unit u = 1 % of the shorter side; all results are in u.
 // Metrics of the bundled digit face, in em.
 const ADV = 0.521, DIGIT_H = 0.70, BEARING = 0.08;
@@ -38,12 +35,12 @@ export function fit(width, height, digits) {
   return { arr: 'below', fs, num: { x: (W - nw) / 2, y: y0, w: nw, h: nh }, bar: { x: PAD, y: y0 + nh + GAP, w: W - 2 * PAD, h: bar } };
 }
 
-/** Fit to use: refit for fewer digits only if that makes the digits taller. Stateless. */
+/** Fit to use: step down to fewer digits only where that makes them taller (> 1 %). Stateless. */
 export function layout(width, height, totalDigits, shownDigits) {
-  const best = fit(width, height, shownDigits).fs;
-  for (let d = totalDigits; d > shownDigits; d--) {
-    const L = fit(width, height, d);
-    if (L.fs >= best * 0.99) return L;
+  let L = fit(width, height, totalDigits);
+  for (let d = totalDigits - 1; d >= shownDigits; d--) {
+    const F = fit(width, height, d);
+    if (F.fs > L.fs * 1.01) L = F;
   }
-  return fit(width, height, shownDigits);
+  return L;
 }

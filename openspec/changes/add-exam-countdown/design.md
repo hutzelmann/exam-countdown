@@ -154,7 +154,7 @@ On start the digits fill in over 0.4 s. That is the only animation on the exam s
 index.html  style.css  manifest.webmanifest  sw.js  .nojekyll
 js/app.js       wiring, screens, controls
 js/timer.js     pure: states, rounding, adjustments
-js/layout.js    pure: fit(), ticks
+js/layout.js    pure: fit(), layout(), ticks
 js/settings.js  pure: defaults, validation, hash codec
 fonts/  icons/  og-image.png
 tests/          node --test, no dependencies
