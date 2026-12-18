@@ -59,10 +59,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .chip b { line-height: .7; height: .7em; position: relative; top: -.05em; }
 .chip.on { background: var(--ink); color: var(--bg); }
 .dial { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); }
-.dial .n { line-height: .7; height: .7em; position: relative; top: -.05em; text-align: center; font-size: calc(var(--u) * 50); width: calc(var(--u) * 60); }
+/* fixed box: 3 digits at 42u are 66u wide, so ± buttons don't move between 99 and 100 */
+.dial .n { line-height: .7; height: .7em; position: relative; top: -.05em; text-align: center; font-size: calc(var(--u) * 50); width: calc(var(--u) * 66); }
+.dial .n.wide { font-size: calc(var(--u) * 42); }
 .portrait .dial .n { font-size: calc(var(--u) * 62); width: auto; }
 .portrait .dial .n.wide { font-size: calc(var(--u) * 52); }
-.portrait .dial .n.single { margin: 0; }
 .unit { font: 500 calc(var(--u) * 3.6) / 1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); opacity: .75; margin-top: calc(var(--u) * -1); }
 .keys { display: flex; gap: calc(var(--u) * 3); justify-content: center; }
 .go { display: flex; align-items: center; justify-content: center; background: var(--accent); color: #000; border-radius: calc(var(--u) * 7.5);
