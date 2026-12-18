@@ -2,6 +2,8 @@
   "name": "Exam Countdown",
   "short_name": "Exam Countdown",
   "description": "Minutes left, readable from the back row. A full-screen exam timer for a tablet.",
+  "lang": "en",
+  "categories": ["education", "utilities"],
   "id": "./",
   "start_url": "./",
   "scope": "./",

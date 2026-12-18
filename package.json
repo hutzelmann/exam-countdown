@@ -1,8 +1,9 @@
 {
   "name": "exam-countdown",
-  "version": "1.0.0",
+  "description": "Minutes left, readable from the back row. A full-screen exam timer for a tablet.",
   "private": true,
   "type": "module",
+  "repository": "https://github.com/hutzelmann/exam-countdown",
   "scripts": { "test": "node --test" },
   "license": "MIT"
 }
