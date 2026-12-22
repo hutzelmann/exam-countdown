@@ -59,14 +59,14 @@ Writing rule for every text in this project: sharp, short, to the point.
 ## 10. Tablet check
 
 - [x] 10.1 Deploy to GitHub Pages (enable Pages source: GitHub Actions, push main); verify the live URL loads with no failed requests
-- [ ] 10.2 Install from Chrome on the Android tablet; verify it opens full screen from the home screen with the right icon
-- [ ] 10.3 Airplane mode: verify the installed app starts and runs an exam offline
-- [ ] 10.4 Wake lock: verify the screen stays on for 15 minutes without touch, and again after switching to another app and back
-- [ ] 10.5 Orientation: rotate during a running exam; verify the layout refits both ways, the portrait bar is slim with even space above and below, and below 10 minutes the portrait digit fills the screen
-- [ ] 10.9 Browser tab: open the live URL in Chrome on the tablet without installing; verify the fullscreen toggle enters and leaves full screen from Setup and from the control pill
-- [ ] 10.6 Recovery: during a running exam lock the screen, reload, and force-stop and reopen the app; verify the remaining minutes are right each time; verify Ready and Paused survive too
-- [ ] 10.7 Readability: view the tablet from the back of a lecture hall in Ready, Running, Warning and Zero; verify number, bar and colours can be told apart
-- [ ] 10.8 Stray touch: brush the screen and tap stop briefly during a running exam; verify the exam continues
+- [x] 10.2 Install from Chrome on the Android tablet; verify it opens full screen from the home screen with the right icon
+- [x] 10.3 Airplane mode: verify the installed app starts and runs an exam offline
+- [x] 10.4 Wake lock: verify the screen stays on for 15 minutes without touch, and again after switching to another app and back
+- [x] 10.5 Orientation: rotate during a running exam; verify the layout refits both ways, the portrait bar is slim with even space above and below, and below 10 minutes the portrait digit fills the screen
+- [x] 10.9 Browser tab: open the live URL in Chrome on the tablet without installing; verify the fullscreen toggle enters and leaves full screen from Setup and from the control pill
+- [x] 10.6 Recovery: during a running exam lock the screen, reload, and force-stop and reopen the app; verify the remaining minutes are right each time; verify Ready and Paused survive too
+- [x] 10.7 Readability: view the tablet from the back of a lecture hall in Ready, Running, Warning and Zero; verify number, bar and colours can be told apart
+- [x] 10.8 Stray touch: brush the screen and tap stop briefly during a running exam; verify the exam continues
 
 ## 11. Review follow-up
 
