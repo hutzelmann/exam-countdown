@@ -19,6 +19,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - run: npm test # a failing test stops the job before anything is published
       - name: Collect app files
         run: |
           mkdir _site
