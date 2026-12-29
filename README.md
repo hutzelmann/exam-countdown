@@ -41,7 +41,7 @@ python3 -m http.server   # serve the folder
 
 The service worker serves cached files: during development use DevTools → Application → *Update on reload*. Changed a precached file? `npm test` prints the new `CACHE` name for `sw.js`.
 
-Every push to `main` deploys the app files to GitHub Pages (`.github/workflows/pages.yml`; once: repo Settings → Pages → Source: *GitHub Actions*).
+Every push to `main` that passes `npm test` deploys the app files to GitHub Pages (`.github/workflows/pages.yml`; once: repo Settings → Pages → Source: *GitHub Actions*).
 
 ## Licences
 

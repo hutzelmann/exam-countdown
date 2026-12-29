@@ -1,4 +1,4 @@
-# Deploy the app files (not docs, tests or openspec) to GitHub Pages on every push to main.
+# Deploy the app files (not docs, tests or openspec) to GitHub Pages on every push to main that passes the tests.
 name: Pages
 on:
   push:

@@ -72,10 +72,10 @@ The project SHALL be MIT licensed. The bundled font's licence text SHALL be ship
 - **THEN** it contains an MIT `LICENSE` and the font's OFL text next to the font file
 
 ### Requirement: Deployment
-Every push to the main branch SHALL publish the app files, and only those, to GitHub Pages. Every published file the app loads SHALL be in the offline cache.
+Every push to the main branch that passes the tests SHALL publish the app files, and only those, to GitHub Pages. Every published file the app loads SHALL be in the offline cache.
 
 #### Scenario: Push to main
-- **WHEN** a commit is pushed to main
+- **WHEN** a commit that passes the tests is pushed to main
 - **THEN** the site is rebuilt from index.html, style.css, the manifest, the service worker, js/, fonts/, icons/, og-image.png and the licences
 
 #### Scenario: Stale cache name
